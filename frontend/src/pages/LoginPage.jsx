@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Sparkles, ListChecks, Users, Sun, Moon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { warmUpBackend } from '../services/api';
 import { PasswordInput } from '../components/common/PasswordInput';
 import { IssueFlowLogo } from '../components/common/IssueFlowLogo';
 import { AuthTransitionOverlay } from '../components/auth/AuthTransitionOverlay';
@@ -27,6 +28,22 @@ export function LoginPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [isWakingServer, setIsWakingServer] = useState(false);
+
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
+
+  useEffect(() => {
+    if (!submitting) {
+      setIsWakingServer(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setIsWakingServer(true);
+    }, 5000);
+    return () => clearTimeout(timer);
+  }, [submitting]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -57,7 +74,15 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen bg-[#F7F8FC] dark:bg-[#0F172A]">
-      <AuthTransitionOverlay mode="login" visible={submitting} />
+      <AuthTransitionOverlay
+        mode="login"
+        visible={submitting}
+        subtitle={
+          isWakingServer
+            ? 'Waking up the server… first sign-in after idle may take 30–50 seconds.'
+            : undefined
+        }
+      />
       {/* Left Brand Panel — concise & balanced to fit desktop/laptop viewports without vertical scroll */}
       <div className="hidden flex-col justify-between bg-[#20243A] p-8 text-white dark:border-r dark:border-slate-800 dark:bg-slate-950 lg:flex lg:w-[44%] xl:p-10">
         <div className="flex items-center gap-3">

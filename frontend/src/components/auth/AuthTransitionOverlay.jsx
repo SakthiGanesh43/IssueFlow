@@ -1,7 +1,7 @@
 import { ShieldCheck, Lock, Sparkles, KanbanSquare, CheckSquare } from 'lucide-react';
 import { IssueFlowLogo } from '../common/IssueFlowLogo';
 
-export function AuthTransitionOverlay({ mode = 'login', visible = false }) {
+export function AuthTransitionOverlay({ mode = 'login', visible = false, subtitle }) {
   if (!visible) return null;
 
   const isLogin = mode === 'login';
@@ -56,9 +56,10 @@ export function AuthTransitionOverlay({ mode = 'login', visible = false }) {
             <span>{isLogin ? 'Signing in to IssueFlow' : 'Signing out securely'}</span>
           </div>
           <p className="text-xs text-[#72788C] dark:text-slate-400">
-            {isLogin
-              ? 'Verifying credentials and loading your projects & issues...'
-              : 'Clearing active workspace session and securing your account...'}
+            {subtitle ||
+              (isLogin
+                ? 'Verifying credentials and loading your projects & issues...'
+                : 'Clearing active workspace session and securing your account...')}
           </p>
         </div>
 

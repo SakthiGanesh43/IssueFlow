@@ -16,6 +16,7 @@ const aiRoutes = require('./routes/ai.routes');
 const filesRoutes = require('./routes/files.routes');
 
 const app = express();
+app.set('trust proxy', 1);
 
 const allowedOrigins = env.corsOrigin
   .split(',')

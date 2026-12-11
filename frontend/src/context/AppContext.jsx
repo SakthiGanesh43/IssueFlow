@@ -120,11 +120,18 @@ export function AppProvider({ children }) {
             await hydrateWorkspace();
           }
         }
-      } catch {
-        try {
-          localStorage.removeItem('issueflow-token');
-        } catch {
-          // ignore
+      } catch (err) {
+        if (err?.status === 401 || err?.status === 403) {
+          try {
+            localStorage.removeItem('issueflow-token');
+          } catch {
+            // ignore
+          }
+        } else if (err?.isColdStartOrNetwork) {
+          addToast(
+            err.message || 'Server is waking up. Please refresh in a moment.',
+            'error'
+          );
         }
       } finally {
         if (active) setAuthLoading(false);
