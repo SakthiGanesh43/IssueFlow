@@ -290,14 +290,31 @@ export function ReportsPage() {
     setToDate(end.toISOString().slice(0, 10));
   };
 
+  const OFFLINE_EXPORT_MESSAGE =
+    "You're offline. Please reconnect to the internet to download reports.";
+
+  const verifyOnlineForExport = async () => {
+    if (isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      return false;
+    }
+    try {
+      await api.get('/health', {
+        timeout: 6000,
+        _skipRetry: true,
+        _customTimeout: true,
+        params: { _t: Date.now() },
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleExportCSV = async () => {
     if (exportState.status === 'transferring') return;
-    const offlineNow = isOffline || (typeof navigator !== 'undefined' && !navigator.onLine);
-    if (offlineNow && issues.length === 0) {
-      const msg =
-        'You are currently offline and no report data is loaded. Reconnect to fetch workspace data before exporting.';
-      setExportState({ type: 'csv', status: 'error', error: msg });
-      addToast(msg, 'error');
+    if (isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      setExportState({ type: 'csv', status: 'error', error: OFFLINE_EXPORT_MESSAGE });
+      addToast(OFFLINE_EXPORT_MESSAGE, 'error');
       return;
     }
     if (scopedIssues.length === 0) {
@@ -308,23 +325,28 @@ export function ReportsPage() {
     setExportState({ type: 'csv', status: 'transferring', error: '' });
     const startedAt = Date.now();
     try {
+      const reachable = await verifyOnlineForExport();
+      if (!reachable) {
+        setExportState({ type: 'csv', status: 'error', error: OFFLINE_EXPORT_MESSAGE });
+        addToast(OFFLINE_EXPORT_MESSAGE, 'error');
+        return;
+      }
+
       exportReportToCSV({ issues: scopedIssues, projects, users });
       const elapsed = Date.now() - startedAt;
       if (elapsed < 1100) {
         await new Promise((resolve) => setTimeout(resolve, 1100 - elapsed));
       }
       setExportState({ type: 'csv', status: 'success', error: '' });
-      addToast(
-        offlineNow
-          ? `Exported ${scopedIssues.length} issues to CSV using currently loaded data (offline mode)`
-          : `Exported ${scopedIssues.length} issues to CSV`
-      );
+      addToast(`Exported ${scopedIssues.length} issues to CSV`);
     } catch (err) {
       const elapsed = Date.now() - startedAt;
       if (elapsed < 1100) {
         await new Promise((resolve) => setTimeout(resolve, 1100 - elapsed));
       }
-      const msg = err?.message || 'Failed to export CSV report.';
+      const msg = err?.isColdStartOrNetwork
+        ? OFFLINE_EXPORT_MESSAGE
+        : err?.message || 'Failed to export CSV report.';
       setExportState({ type: 'csv', status: 'error', error: msg });
       addToast(msg, 'error');
     }
@@ -332,17 +354,22 @@ export function ReportsPage() {
 
   const handleExportPDF = async () => {
     if (exportState.status === 'transferring') return;
-    const offlineNow = isOffline || (typeof navigator !== 'undefined' && !navigator.onLine);
-    if (offlineNow && issues.length === 0) {
-      const msg =
-        'You are currently offline and no report data is loaded. Reconnect to fetch workspace data before exporting.';
-      setExportState({ type: 'pdf', status: 'error', error: msg });
-      addToast(msg, 'error');
+    if (isOffline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      setExportState({ type: 'pdf', status: 'error', error: OFFLINE_EXPORT_MESSAGE });
+      addToast(OFFLINE_EXPORT_MESSAGE, 'error');
       return;
     }
+
     setExportState({ type: 'pdf', status: 'transferring', error: '' });
     const startedAt = Date.now();
     try {
+      const reachable = await verifyOnlineForExport();
+      if (!reachable) {
+        setExportState({ type: 'pdf', status: 'error', error: OFFLINE_EXPORT_MESSAGE });
+        addToast(OFFLINE_EXPORT_MESSAGE, 'error');
+        return;
+      }
+
       const appliedFiltersText =
         chips.length > 0 ? chips.map((c) => `${c.category}: ${c.label}`).join(', ') : 'All Authorized Data';
       exportReportToPDF({
@@ -369,17 +396,15 @@ export function ReportsPage() {
         await new Promise((resolve) => setTimeout(resolve, 1100 - elapsed));
       }
       setExportState({ type: 'pdf', status: 'success', error: '' });
-      addToast(
-        offlineNow
-          ? 'PDF report downloaded using currently loaded data (offline mode)'
-          : 'PDF report downloaded'
-      );
+      addToast('PDF report downloaded');
     } catch (err) {
       const elapsed = Date.now() - startedAt;
       if (elapsed < 1100) {
         await new Promise((resolve) => setTimeout(resolve, 1100 - elapsed));
       }
-      const msg = err?.message || 'Failed to generate PDF report.';
+      const msg = err?.isColdStartOrNetwork
+        ? OFFLINE_EXPORT_MESSAGE
+        : err?.message || 'Failed to generate PDF report.';
       setExportState({ type: 'pdf', status: 'error', error: msg });
       addToast(msg, 'error');
     }
