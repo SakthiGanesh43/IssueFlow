@@ -1,0 +1,13 @@
+Date,Type,Category,Description,Amount (INR),Payment Method,Notes
+2026-12-06,income,Freelance,New Project,20000,Bank Transfer,I got this income from my new project
+2026-12-04,expense,Healthcare,Apollo Pharmacy & Vitamin Supplements,1650,UPI,
+2026-12-04,expense,Shopping,Running Shoes & Activewear,5499,Credit Card,Marathon prep
+2026-12-03,expense,Transport & Fuel,Shell Petrol Refill & Metro Pass,2400,Credit Card,Commute
+2026-12-03,expense,Utilities & Bills,BESCOM Electricity & ACT Fibernet,3200,UPI,Auto-pay bills
+2026-12-03,income,Freelance,UI Architecture Consultation,24500,UPI,FinTech client milestone
+2026-12-02,expense,Food & Dining,Dinner at Third Wave & Toast,1890,Credit Card,Team catchup
+2026-12-02,expense,Groceries,BigBasket Weekly Essentials & Produce,4250,UPI,Organic fruits & staples
+2026-12-02,income,Investments,Nifty 50 Index Dividend,6800,Net Banking,Quarterly payout
+2026-12-01,expense,Subscriptions,"Cloud Storage, Spotify & YouTube Premium",1499,Credit Card,Monthly SaaS bundle
+2026-12-01,expense,Rent & Housing,2BHK Apartment Rent - Indiranagar,26000,Net Banking,Monthly rent
+2026-12-01,income,Salary,Monthly Tech Lead Salary,125000,Bank Transfer,Credited via NEFT

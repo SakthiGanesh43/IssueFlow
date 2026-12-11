@@ -1,0 +1,18 @@
+﻿Issue Key,Project,Title,Type,Status,Priority,Severity,Assignee,Start Date,Due Date,Created At
+CORE-106,CORE - Core API & Auth Gateway,Login button freezes on Chrome,Bug,Open,Medium,Minor,Sakthi Ganesh,,,2026-12-09
+PAY-107,PAY - Billing & Webhook Engine,Responsive layout breaks on payment page,Bug,Open,Medium,Minor,Sakthi Ganesh,,,2026-12-09
+CORE-105,CORE - Core API & Auth Gateway,Login button freezes on Safari,Bug,Open,Medium,Minor,Sakthi Ganesh,,,2026-12-09
+PAY-106,PAY - Billing & Webhook Engine,Report generation fails for multiple users,Bug,Open,Medium,Minor,Unassigned,,,2026-12-09
+PAY-105,PAY - Billing & Webhook Engine,Report generation fails for multiple users,Bug,Open,Medium,Minor,Unassigned,,,2026-12-09
+PAY-104,PAY - Billing & Webhook Engine,Test teh payment flow,Task,Open,Medium,Minor,Unassigned,,,2026-12-09
+PAY-303,PAY - Billing & Webhook Engine,Add idempotency key validation to manual refund endpoint,Task,Closed,High,Major,Venkatesh,,2026-12-03,2026-12-08
+PAY-302,PAY - Billing & Webhook Engine,Support proration preview on annual-to-monthly plan downgrades,Feature,In Review,Medium,Minor,Gayatri,,2026-12-19,2026-12-08
+PAY-301,PAY - Billing & Webhook Engine,Webhook retry queue stalls on upstream 502 Bad Gateway,Bug,Open,Critical,Blocker,Venkatesh,,2026-12-09,2026-12-08
+WEB-204,WEB - Customer Dashboard v3,Export filtered issue table to CSV from Reports page,Feature,Open,Medium,Minor,Gayatri,,2026-12-22,2026-12-08
+WEB-203,WEB - Customer Dashboard v3,Filter bar resets active priority pill when switching tabs,Bug,In Progress,High,Major,Nivas,,2026-12-18,2026-12-08
+WEB-202,WEB - Customer Dashboard v3,Implement keyboard shortcuts for quick issue creation (C) and search (/),Improvement,Resolved,Low,Trivial,Gayatri,,2026-12-06,2026-12-08
+WEB-201,WEB - Customer Dashboard v3,Kanban column horizontal scroll clips card focus ring on Safari,Bug,Open,Medium,Minor,Gayatri,,2026-12-16,2026-12-08
+CORE-104,CORE - Core API & Auth Gateway,Standardize Zod validation error payload format,Improvement,Resolved,Medium,Minor,Venkatesh,,2026-12-05,2026-12-08
+CORE-103,CORE - Core API & Auth Gateway,Audit RBAC middleware coverage on project archive endpoint,Task,Open,High,Major,Sakthi Ganesh,,2026-12-14,2026-12-08
+CORE-102,CORE - Core API & Auth Gateway,Add per-tenant rate limit headers to public API responses,Feature,In Review,High,Minor,Venkatesh,,2026-12-12,2026-12-08
+CORE-101,CORE - Core API & Auth Gateway,JWT refresh rotation fails under concurrent tab requests,Bug,In Progress,Critical,Blocker,Sakthi Ganesh,,2026-12-10,2026-12-08

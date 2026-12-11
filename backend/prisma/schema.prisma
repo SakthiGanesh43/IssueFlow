@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  PROJECT_MANAGER
+  DEVELOPER
+}
+
+enum ProjectStatus {
+  ACTIVE
+  ON_HOLD
+  ARCHIVED
+}
+
+enum ProjectRole {
+  PROJECT_MANAGER
+  LEAD
+  DEVELOPER
+}
+
+enum IssueType {
+  BUG
+  FEATURE
+  IMPROVEMENT
+  TASK
+}
+
+enum IssueStatus {
+  OPEN
+  IN_PROGRESS
+  IN_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum IssuePriority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum IssueSeverity {
+  BLOCKER
+  MAJOR
+  MINOR
+  TRIVIAL
+}
+
+enum NotificationType {
+  ASSIGNED
+  MENTION
+  STATUS_CHANGE
+  COMMENT
+  DUE_SOON
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String   @db.VarChar(120)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         Role     @default(DEVELOPER)
+  jobTitle     String?  @map("job_title") @db.VarChar(100)
+  department   String?  @db.VarChar(100)
+  timezone     String?  @default("UTC") @db.VarChar(60)
+  avatarColor        String?  @default("#5146E5") @map("avatar_color") @db.VarChar(20)
+  isActive           Boolean  @default(true) @map("is_active")
+  mustChangePassword Boolean  @default(false) @map("must_change_password")
+  preferences        Json?    @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  ownedProjects      Project[]       @relation("ProjectOwner")
+  projectMemberships ProjectMember[]
+  reportedIssues     Issue[]         @relation("IssueReporter")
+  assignedIssues     Issue[]         @relation("IssueAssignee")
+  comments           Comment[]
+  activityLogs       ActivityLog[]
+  notifications      Notification[]
+  attachments        Attachment[]
+
+  @@map("users")
+}
+
+model Project {
+  id          String        @id @default(uuid()) @db.Uuid
+  key         String        @unique @db.VarChar(10)
+  name        String        @db.VarChar(150)
+  description String?       @db.Text
+  status      ProjectStatus @default(ACTIVE)
+  ownerId     String        @map("owner_id") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner       User            @relation("ProjectOwner", fields: [ownerId], references: [id])
+  members     ProjectMember[]
+  issues      Issue[]
+  attachments Attachment[]
+
+  @@map("projects")
+}
+
+model ProjectMember {
+  id          String      @id @default(uuid()) @db.Uuid
+  projectId   String      @map("project_id") @db.Uuid
+  userId      String      @map("user_id") @db.Uuid
+  projectRole ProjectRole @default(DEVELOPER) @map("project_role")
+  joinedAt    DateTime    @default(now()) @map("joined_at") @db.Timestamptz
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@map("project_members")
+}
+
+model Issue {
+  id          String        @id @default(uuid()) @db.Uuid
+  issueKey    String        @unique @map("issue_key") @db.VarChar(20)
+  projectId   String        @map("project_id") @db.Uuid
+  title       String        @db.VarChar(255)
+  description String        @db.Text
+  type        IssueType     @default(BUG)
+  status      IssueStatus   @default(OPEN)
+  priority    IssuePriority @default(MEDIUM)
+  severity    IssueSeverity @default(MINOR)
+  reporterId  String        @map("reporter_id") @db.Uuid
+  assigneeId  String?       @map("assignee_id") @db.Uuid
+  startDate   DateTime?     @map("start_date") @db.Date
+  dueDate     DateTime?     @map("due_date") @db.Date
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reporter      User           @relation("IssueReporter", fields: [reporterId], references: [id])
+  assignee      User?          @relation("IssueAssignee", fields: [assigneeId], references: [id])
+  issueLabels   IssueLabel[]
+  comments      Comment[]
+  activityLogs  ActivityLog[]
+  notifications Notification[]
+  attachments   Attachment[]
+
+  @@index([projectId, status])
+  @@index([assigneeId, status])
+  @@index([priority, createdAt])
+  @@map("issues")
+}
+
+model Label {
+  id    String @id @default(uuid()) @db.Uuid
+  name  String @unique @db.VarChar(50)
+  color String @default("#64748B") @db.VarChar(20)
+
+  issueLabels IssueLabel[]
+
+  @@map("labels")
+}
+
+model IssueLabel {
+  issueId String @map("issue_id") @db.Uuid
+  labelId String @map("label_id") @db.Uuid
+
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  label Label @relation(fields: [labelId], references: [id], onDelete: Cascade)
+
+  @@id([issueId, labelId])
+  @@map("issue_labels")
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  issueId   String   @map("issue_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  issue  Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  author User  @relation(fields: [authorId], references: [id])
+
+  @@index([issueId, createdAt])
+  @@map("comments")
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  issueId   String   @map("issue_id") @db.Uuid
+  actorId   String   @map("actor_id") @db.Uuid
+  action    String   @db.VarChar(60)
+  fieldName String?  @map("field_name") @db.VarChar(60)
+  oldValue  String?  @map("old_value") @db.VarChar(255)
+  newValue  String?  @map("new_value") @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  issue Issue @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  actor User  @relation(fields: [actorId], references: [id])
+
+  @@index([issueId, createdAt])
+  @@map("activity_logs")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  issueId   String?          @map("issue_id") @db.Uuid
+  type      NotificationType
+  title     String           @db.VarChar(160)
+  message   String           @db.Text
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  issue Issue? @relation(fields: [issueId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+model WorkspaceSetting {
+  id            String   @id @default("default") @db.VarChar(40)
+  workspaceName String   @default("IssueFlow Engineering") @map("workspace_name") @db.VarChar(120)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("workspace_settings")
+}
+
+model Attachment {
+  id           String   @id @default(uuid()) @db.Uuid
+  projectId    String?  @map("project_id") @db.Uuid
+  issueId      String?  @map("issue_id") @db.Uuid
+  uploaderId   String   @map("uploader_id") @db.Uuid
+  originalName String   @map("original_name") @db.VarChar(255)
+  storedName   String   @map("stored_name") @db.VarChar(255)
+  mimeType     String   @map("mime_type") @db.VarChar(120)
+  sizeBytes    Int      @map("size_bytes")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  project  Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  issue    Issue?   @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  uploader User     @relation(fields: [uploaderId], references: [id])
+
+  @@index([projectId, createdAt])
+  @@index([issueId, createdAt])
+  @@map("attachments")
+}
