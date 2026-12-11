@@ -435,48 +435,67 @@ export function AppShell() {
                       </button>
                     )}
                   </div>
-                  <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-700">
-                    {notifications.slice(0, 4).map((n) => (
-                      <button
-                        key={n.id}
-                        type="button"
-                        onClick={() => {
-                          markNotificationRead(n.id);
-                          if (n.issueId) setSelectedIssueId(n.issueId);
-                          setNotifOpen(false);
-                        }}
-                        className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-700/60 ${
-                          !n.isRead ? 'bg-indigo-50/40 dark:bg-indigo-500/10' : ''
-                        }`}
-                      >
-                        <span
-                          className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                            !n.isRead ? 'bg-[#5146E5] dark:bg-indigo-400' : 'bg-transparent'
-                          }`}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-[#20243A] dark:text-slate-100">
-                            {n.title}
-                          </p>
-                          <p className="mt-0.5 line-clamp-2 text-xs text-[#72788C] dark:text-slate-400">
-                            {stripHtmlToText(n.message)}
-                          </p>
-                          <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
-                            {formatRelativeTime(n.createdAt)}
-                          </p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="border-t border-slate-100 p-2 text-center dark:border-slate-700">
-                    <Link
-                      to="/notifications"
-                      onClick={() => setNotifOpen(false)}
-                      className="block rounded-lg py-1.5 text-xs font-medium text-[#5146E5] hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
-                    >
-                      View all notifications
-                    </Link>
-                  </div>
+                  {notifications.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center px-6 py-9 text-center">
+                      <div className="relative flex h-11 w-11 items-center justify-center rounded-full bg-indigo-50 text-[#5146E5] dark:bg-indigo-500/15 dark:text-indigo-300">
+                        <Bell className="h-5 w-5" />
+                        <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-white dark:ring-slate-800">
+                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        </span>
+                      </div>
+                      <p className="mt-3 text-sm font-semibold text-[#20243A] dark:text-slate-100">
+                        You&apos;re all caught up! No recent notifications.
+                      </p>
+                      <p className="mt-1 text-xs text-[#72788C] dark:text-slate-400">
+                        New mentions, issue assignments, and updates will appear here.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-700">
+                        {notifications.slice(0, 4).map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => {
+                              markNotificationRead(n.id);
+                              if (n.issueId) setSelectedIssueId(n.issueId);
+                              setNotifOpen(false);
+                            }}
+                            className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-slate-50 dark:hover:bg-slate-700/60 ${
+                              !n.isRead ? 'bg-indigo-50/40 dark:bg-indigo-500/10' : ''
+                            }`}
+                          >
+                            <span
+                              className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
+                                !n.isRead ? 'bg-[#5146E5] dark:bg-indigo-400' : 'bg-transparent'
+                              }`}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-semibold text-[#20243A] dark:text-slate-100">
+                                {n.title}
+                              </p>
+                              <p className="mt-0.5 line-clamp-2 text-xs text-[#72788C] dark:text-slate-400">
+                                {stripHtmlToText(n.message)}
+                              </p>
+                              <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+                                {formatRelativeTime(n.createdAt)}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                      <div className="border-t border-slate-100 p-2 text-center dark:border-slate-700">
+                        <Link
+                          to="/notifications"
+                          onClick={() => setNotifOpen(false)}
+                          className="block rounded-lg py-1.5 text-xs font-medium text-[#5146E5] hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-500/10"
+                        >
+                          View all notifications
+                        </Link>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>

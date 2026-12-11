@@ -13,7 +13,7 @@ const DEFAULT_PREFERENCES = {
   emailAssignments: true,
   dueDateReminders: true,
   weeklyDigest: false,
-  theme: 'light',
+  theme: 'dark',
 };
 
 // GET /api/v1/settings

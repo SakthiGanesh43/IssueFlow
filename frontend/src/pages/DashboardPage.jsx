@@ -59,11 +59,14 @@ export function DashboardPage() {
 
   const navigate = useNavigate();
   const [selectedProjectId, setSelectedProjectId] = useState('');
-  const [animateLoginEntrance] = useState(justLoggedIn);
+  const [animateLoginEntrance, setAnimateLoginEntrance] = useState(justLoggedIn);
 
   useEffect(() => {
     if (justLoggedIn) {
-      const timer = setTimeout(() => clearJustLoggedIn(), 900);
+      const timer = setTimeout(() => {
+        clearJustLoggedIn();
+        setAnimateLoginEntrance(false);
+      }, 900);
       return () => clearTimeout(timer);
     }
     return undefined;
@@ -206,7 +209,7 @@ export function DashboardPage() {
     <div className="space-y-6">
       {/* Header with Project Filter & Open Kanban Board */}
       <div
-        className={`flex flex-col justify-between gap-4 sm:flex-row sm:items-center ${
+        className={`relative z-20 flex flex-col justify-between gap-4 sm:flex-row sm:items-center ${
           animateLoginEntrance ? 'animate-fade-slide-up' : ''
         }`}
       >

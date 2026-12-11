@@ -6,9 +6,10 @@ const AppContext = createContext(null);
 export function AppProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('issueflow-theme') || 'light';
+      const saved = localStorage.getItem('issueflow-theme');
+      return saved === 'light' || saved === 'dark' ? saved : 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
