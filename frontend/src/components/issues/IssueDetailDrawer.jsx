@@ -23,6 +23,7 @@ import {
   TYPE_STYLES,
   formatDate,
   formatRelativeTime,
+  getActorLabel,
   getTodayDateString,
   isOverdue,
 } from '../../utils/formatters';
@@ -722,7 +723,7 @@ export function IssueDetailDrawer() {
                         <Avatar user={actor} size="xs" className="mt-0.5" />
                         <div className="flex-1">
                           <p className="text-xs text-[#20243A] dark:text-slate-200">
-                            <span className="font-semibold">{actor?.name}</span>{' '}
+                            <span className="font-semibold">{getActorLabel(actor, currentUser)}</span>{' '}
                             {log.action === 'CREATED' && (
                               <>
                                 created issue{' '}

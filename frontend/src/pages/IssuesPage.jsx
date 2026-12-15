@@ -22,14 +22,12 @@ import {
 export function IssuesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const {
-    currentUser,
     issues,
     projects,
     users,
     settings,
     openCreateIssue,
     setSelectedIssueId,
-    updateIssue,
   } = useApp();
 
   const [search, setSearch] = useState('');
@@ -39,7 +37,6 @@ export function IssuesPage() {
   const [priorityFilters, setPriorityFilters] = useState([]);
   const [typeFilters, setTypeFilters] = useState([]);
   const [overdueOnly, setOverdueOnly] = useState(false);
-  const [updatingId, setUpdatingId] = useState(null);
 
   // Sync incoming URL query params (e.g., from Dashboard KPI clicks)
   useEffect(() => {
@@ -235,15 +232,6 @@ export function IssuesPage() {
     users,
   ]);
 
-  const handleInlineUpdate = async (issueId, patch) => {
-    setUpdatingId(issueId);
-    try {
-      await updateIssue(issueId, patch);
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
   const cellPadY = 'py-3.5';
 
   return (
@@ -274,14 +262,14 @@ export function IssuesPage() {
         className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[220px] flex-1">
+          <div className="relative min-w-[280px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#72788C] dark:text-slate-400" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by issue number or title..."
-              className="h-9 w-full rounded-lg border border-slate-200 bg-[#F7F8FC] pl-9 pr-8 text-sm text-[#20243A] placeholder-[#72788C] caret-[#5146E5] transition hover:border-slate-300 focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/15 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:caret-indigo-400 dark:hover:border-slate-600 dark:focus:border-indigo-400 dark:focus:bg-slate-800 dark:focus:ring-indigo-400/20"
+              className={`h-9 w-full rounded-lg border border-slate-200 bg-[#F7F8FC] pl-9 ${search ? 'pr-8' : 'pr-3'} text-sm text-[#20243A] placeholder-[#72788C] caret-[#5146E5] transition hover:border-slate-300 focus:border-[#5146E5] focus:bg-white focus:ring-2 focus:ring-[#5146E5]/15 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:caret-indigo-400 dark:hover:border-slate-600 dark:focus:border-indigo-400 dark:focus:bg-slate-800 dark:focus:ring-indigo-400/20`}
             />
             {search && (
               <button
@@ -419,31 +407,14 @@ export function IssuesPage() {
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredIssues.map((issue) => {
-                  const project = projects.find((p) => p.id === issue.projectId);
-                  const projectMembers = (project?.members || [])
-                    .map((m) => m.user || users.find((u) => u.id === m.userId))
-                    .filter(Boolean);
                   const assignee = users.find((u) => u.id === issue.assigneeId);
                   const overdue = isOverdue(issue.dueDate, issue.status);
-
-                  const isManager =
-                    currentUser?.role === 'Admin' ||
-                    currentUser?.role === 'Project Manager' ||
-                    project?.members.some(
-                      (m) =>
-                        m.userId === currentUser?.id &&
-                        (m.projectRole === 'Project Manager' || m.projectRole === 'Lead')
-                    );
-                  const canUpdateStatus = isManager || issue.assigneeId === currentUser?.id;
-                  const rowBusy = updatingId === issue.id;
 
                   return (
                     <tr
                       key={issue.id}
                       onClick={() => setSelectedIssueId(issue.id)}
-                      className={`cursor-pointer transition hover:bg-slate-50/90 dark:hover:bg-slate-800/50 ${
-                        rowBusy ? 'opacity-60' : ''
-                      }`}
+                      className="cursor-pointer transition hover:bg-slate-50/90 dark:hover:bg-slate-800/50"
                     >
                       <td
                         className={`whitespace-nowrap px-4 ${cellPadY} font-mono text-xs font-semibold text-[#5146E5] dark:text-indigo-400`}
@@ -474,101 +445,38 @@ export function IssuesPage() {
                         <Badge className={TYPE_STYLES[issue.type]}>{issue.type}</Badge>
                       </td>
 
-                      {/* Inline Status */}
-                      <td
-                        className={`whitespace-nowrap px-4 ${cellPadY}`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {canUpdateStatus ? (
-                          <select
-                            value={issue.status}
-                            disabled={rowBusy}
-                            aria-label={`Change status for ${issue.issueKey}`}
-                            onChange={(e) =>
-                              handleInlineUpdate(issue.id, { status: e.target.value })
-                            }
-                            className="h-7 w-full rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-[#20243A] focus:border-[#5146E5] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                          >
-                            {ISSUE_STATUSES.map((s) => (
-                              <option key={s} value={s}>
-                                {s}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <Badge
-                            className={STATUS_STYLES[issue.status]}
-                            dotColor={STATUS_DOT_COLORS[issue.status]}
-                          >
-                            {issue.status}
-                          </Badge>
-                        )}
+                      {/* Status (read-only) */}
+                      <td className={`whitespace-nowrap px-4 ${cellPadY}`}>
+                        <Badge
+                          className={STATUS_STYLES[issue.status]}
+                          dotColor={STATUS_DOT_COLORS[issue.status]}
+                        >
+                          {issue.status}
+                        </Badge>
                       </td>
 
-                      {/* Inline Priority */}
-                      <td
-                        className={`whitespace-nowrap px-4 ${cellPadY}`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {isManager ? (
-                          <select
-                            value={issue.priority}
-                            disabled={rowBusy}
-                            aria-label={`Change priority for ${issue.issueKey}`}
-                            onChange={(e) =>
-                              handleInlineUpdate(issue.id, { priority: e.target.value })
-                            }
-                            className="h-7 w-full rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-[#20243A] focus:border-[#5146E5] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                          >
-                            {ISSUE_PRIORITIES.map((p) => (
-                              <option key={p} value={p}>
-                                {p}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <Badge className={PRIORITY_STYLES[issue.priority]}>
-                            {issue.priority}
-                          </Badge>
-                        )}
+                      {/* Priority (read-only) */}
+                      <td className={`whitespace-nowrap px-4 ${cellPadY}`}>
+                        <Badge className={PRIORITY_STYLES[issue.priority]}>
+                          {issue.priority}
+                        </Badge>
                       </td>
 
                       <td className={`whitespace-nowrap px-4 ${cellPadY}`}>
                         <Badge className={SEVERITY_STYLES[issue.severity]}>{issue.severity}</Badge>
                       </td>
 
-                      {/* Inline Assignee */}
-                      <td
-                        className={`whitespace-nowrap px-4 ${cellPadY}`}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {isManager ? (
-                          <select
-                            value={issue.assigneeId || ''}
-                            disabled={rowBusy}
-                            aria-label={`Change assignee for ${issue.issueKey}`}
-                            onChange={(e) =>
-                              handleInlineUpdate(issue.id, {
-                                assigneeId: e.target.value || null,
-                              })
-                            }
-                            className="h-7 w-full rounded-md border border-slate-200 bg-white px-2 text-xs font-medium text-[#20243A] focus:border-[#5146E5] focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                      {/* Assignee (read-only) */}
+                      <td className={`whitespace-nowrap px-4 ${cellPadY}`}>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <Avatar user={assignee} size="xs" />
+                          <span
+                            className="truncate text-xs text-[#20243A] dark:text-slate-200"
+                            title={assignee ? assignee.name : 'Unassigned'}
                           >
-                            <option value="">Unassigned</option>
-                            {projectMembers.map((u) => (
-                              <option key={u.id} value={u.id}>
-                                {u.name}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <div className="flex items-center gap-2">
-                            <Avatar user={assignee} size="xs" />
-                            <span className="truncate text-xs text-[#20243A] dark:text-slate-200">
-                              {assignee ? assignee.name : 'Unassigned'}
-                            </span>
-                          </div>
-                        )}
+                            {assignee ? assignee.name : 'Unassigned'}
+                          </span>
+                        </div>
                       </td>
 
                       <td
@@ -588,7 +496,7 @@ export function IssuesPage() {
           </div>
           <div className="border-t border-slate-100 bg-[#F7F8FC] px-5 py-2.5 text-xs text-[#72788C] dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-400">
             Showing <strong className="text-[#20243A] dark:text-slate-100">{filteredIssues.length}</strong> of{' '}
-            {issues.length} issues • Click any row to open details, or edit Status/Priority/Assignee inline
+            {issues.length} issues • Click any row to open details and update the issue
           </div>
         </div>
       )}

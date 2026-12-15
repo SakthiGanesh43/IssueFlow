@@ -1,7 +1,21 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-export function Modal({ isOpen, onClose, title, subtitle, children, maxWidth = 'max-w-xl' }) {
+/**
+ * Shared modal. Pass `portal` to render directly into document.body so the modal is
+ * centered on the full browser viewport (including the sidebar) and is not affected by
+ * transformed / animated ancestor containers.
+ */
+export function Modal({
+  isOpen,
+  onClose,
+  title,
+  subtitle,
+  children,
+  maxWidth = 'max-w-xl',
+  portal = false,
+}) {
   const [shouldRender, setShouldRender] = useState(isOpen);
   const [isClosing, setIsClosing] = useState(false);
 
@@ -42,9 +56,9 @@ export function Modal({ isOpen, onClose, title, subtitle, children, maxWidth = '
 
   if (!shouldRender) return null;
 
-  return (
+  const modalTree = (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px] ${
+      className={`fixed inset-0 ${portal ? 'z-[70]' : 'z-50'} flex items-center justify-center bg-[#0F172A]/50 p-4 backdrop-blur-[2px] ${
         isClosing ? 'animate-backdrop-out' : 'animate-backdrop-in'
       }`}
       onClick={onClose}
@@ -77,4 +91,9 @@ export function Modal({ isOpen, onClose, title, subtitle, children, maxWidth = '
       </div>
     </div>
   );
+
+  if (portal && typeof document !== 'undefined') {
+    return createPortal(modalTree, document.body);
+  }
+  return modalTree;
 }

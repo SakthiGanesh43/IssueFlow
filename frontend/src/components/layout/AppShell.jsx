@@ -327,7 +327,10 @@ export function AppShell() {
                   onFocus={() => setSearchFocused(true)}
                   onChange={(e) => setHeaderSearch(e.target.value)}
                   placeholder="Search by issue number or title..."
-                  className="h-9 w-56 rounded-lg border border-slate-200 bg-[#F7F8FC] pl-9 pr-8 text-sm text-[#20243A] placeholder-[#72788C] transition focus:border-[#5146E5] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-800 lg:w-68"
+                  title="Search by issue number or title"
+                  className={`h-9 w-64 rounded-lg border border-slate-200 bg-[#F7F8FC] pl-9 ${
+                    headerSearch ? 'pr-8' : 'pr-3'
+                  } text-sm text-[#20243A] placeholder-[#72788C] transition placeholder:text-xs focus:border-[#5146E5] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:focus:border-indigo-400 dark:focus:bg-slate-800 lg:w-80 lg:placeholder:text-sm`}
                 />
                 {headerSearch && (
                   <button

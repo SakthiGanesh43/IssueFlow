@@ -360,6 +360,7 @@ export function UsersPage() {
 
       {/* Create User Modal */}
       <Modal
+        portal
         isOpen={isCreateOpen}
         onClose={resetCreateForm}
         title="Create New User"

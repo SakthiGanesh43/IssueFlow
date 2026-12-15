@@ -119,3 +119,12 @@ export function isOverdue(dueDate, status) {
   if (!dueDate || status === 'Resolved' || status === 'Closed') return false;
   return dueDate < getTodayDateString();
 }
+
+/**
+ * Presentation-only actor label for activity feeds. Compares stable user IDs (never
+ * display names) and returns "You" for the logged-in user; otherwise the actor's name.
+ */
+export function getActorLabel(actor, currentUser, fallback = 'Someone') {
+  if (actor?.id && currentUser?.id && actor.id === currentUser.id) return 'You';
+  return actor?.name || fallback;
+}

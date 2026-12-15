@@ -39,6 +39,7 @@ import {
   TYPE_STYLES,
   formatDate,
   formatRelativeTime,
+  getActorLabel,
   isOverdue,
 } from '../utils/formatters';
 
@@ -713,7 +714,7 @@ export function ProjectDetailPage() {
                     <Avatar user={actor} size="xs" className="mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <p className="text-[#20243A] dark:text-slate-200">
-                        <span className="font-semibold">{actor?.name}</span>{' '}
+                        <span className="font-semibold">{getActorLabel(actor, currentUser)}</span>{' '}
                         {log.action === 'CREATED'
                           ? 'created'
                           : log.action === 'COMMENTED'
