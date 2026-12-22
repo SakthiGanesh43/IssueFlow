@@ -526,6 +526,7 @@ export function UsersPage() {
 
       {/* Edit User Modal */}
       <Modal
+        portal
         isOpen={Boolean(editingUser)}
         onClose={() => setEditingUser(null)}
         title="Edit User Details"
